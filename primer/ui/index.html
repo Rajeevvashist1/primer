@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Primer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/marked.umd.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <button id="homeBtn" class="brand" title="Home">Primer <span>Understand any video from zero</span></button>
+    <div class="spacer"></div>
+    <button id="keyBtn" title="Change your Gemini API key">API key</button>
+    <label class="levelbox">Explain at
+      <select id="level">
+        <option value="beginner">Beginner level</option>
+        <option value="intermediate">Intermediate level</option>
+        <option value="advanced">Advanced level</option>
+      </select>
+    </label>
+  </header>
+  <main id="view"><p class="muted center">Starting...</p></main>
+</body>
+</html>

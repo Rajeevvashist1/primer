@@ -1,0 +1,5 @@
+google-genai==3.9.0
+youtube-transcript-api==1.2.6
+yt-dlp==2026.11.23
+python-dotenv==1.2.4
+pywebview==6.2.1

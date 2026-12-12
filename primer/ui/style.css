@@ -1,0 +1,37 @@
+:root{--bg:#f6f7fb;--panel:#fff;--ink:#1c2333;--muted:#6b7385;--line:#e3e6ef;--accent:#4f46e5;--accent-ink:#fff;--ok:#16a34a;--err:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--panel:#171b2e;--ink:#e7e9f3;--muted:#9aa2b8;--line:#2a3050;--accent:#818cf8;--accent-ink:#0f1220;--ok:#4ade80;--err:#f87171}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.spacer{flex:1}.brand{background:none;border:0;color:var(--ink);font:700 20px "Segoe UI",sans-serif;cursor:pointer;padding:0}
+.brand span{font-weight:400;font-size:13px;color:var(--muted);margin-left:10px}
+.levelbox{font-size:13px;color:var(--muted)}select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+main{flex:1;overflow:auto;padding:24px 22px}.center{text-align:center}.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.hero{max-width:720px;margin:6vh auto 0}.hero h1{font-size:30px;margin:0 0 6px}.hero p{color:var(--muted);margin:0 0 18px}
+.hero input{width:100%;margin-bottom:10px}.error{color:var(--err);margin-top:10px;white-space:pre-wrap}
+.library{max-width:720px;margin:34px auto 0}.library h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.course-item{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:8px;padding:12px 14px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;max-width:1180px;margin:0 auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;position:sticky;top:0}
+aside h3{margin:0 0 6px;font-size:16px}aside .summary{font-size:13px;color:var(--muted);margin:0 0 12px}
+#lessons{list-style:none;margin:0;padding:0}#lessons li button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;display:flex;gap:8px}
+#lessons li.active button{background:color-mix(in srgb,var(--accent) 14%,transparent)}#lessons .num{color:var(--muted);min-width:22px}
+#lessons li.done .num{color:var(--ok)}#lessons .goal{display:block;font-size:12px;color:var(--muted)}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 30px;min-height:420px}
+.meta{font-size:13px;color:var(--muted);margin-bottom:6px}.chips span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;margin:0 6px 6px 0}
+.dots{display:flex;gap:6px;margin:10px 0 18px}.dots i{height:5px;flex:1;border-radius:3px;background:var(--line)}.dots i.on{background:var(--accent)}
+.card h2{margin:0 0 10px;font-size:22px}.card{animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:13px}.card code{font-family:Consolas,monospace}
+.card :not(pre)>code{background:var(--bg);padding:1px 5px;border-radius:4px}.card table{border-collapse:collapse}.card td,.card th{border:1px solid var(--line);padding:4px 8px}
+.diagram{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;text-align:center}.diagram svg{max-width:100%;height:auto}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+details.ask{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}details.ask summary{cursor:pointer;font-weight:600}
+.bubble{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.bubble.me{background:color-mix(in srgb,var(--accent) 12%,transparent);margin-left:12%}
+.askrow{display:flex;gap:8px;margin-top:10px}.askrow input{flex:1}
+.progress{max-width:640px;margin:8vh auto 0}.log{list-style:none;padding:0;margin:14px 0;color:var(--muted);font-size:14px}
+.spinner{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
