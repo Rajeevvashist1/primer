@@ -35,3 +35,21 @@ details.ask{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}de
 .progress{max-width:640px;margin:8vh auto 0}.log{list-style:none;padding:0;margin:14px 0;color:var(--muted);font-size:14px}
 .spinner{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
+aside{max-height:calc(100vh - 110px);overflow:auto}
+.pages{list-style:none;margin:2px 0 8px 30px;padding:0;border-left:2px solid var(--line)}
+.pages li button.pg{width:100%;text-align:left;border:0;background:none;padding:3px 8px;font-size:12.5px;color:var(--muted);border-radius:6px;display:block}
+.pages li button.pg.cur{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pageno{font-size:12px;color:var(--muted);margin-top:4px}
+.diagram .edgeLabel,.diagram .edgeLabel *,.diagram .labelBkg{background-color:var(--bg)!important;color:var(--ink)!important}
+.diagram .edgeLabel rect{fill:var(--bg)!important;opacity:1!important}
+.small{font-size:12px}.cover{margin:8px 0 6px}.overall{margin:0 0 12px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
+.card pre code.language-mermaid{white-space:pre}
+.course-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}.course-row .course-item{flex:1;margin-bottom:0}
+.rowact{display:flex;align-items:center;gap:6px;flex-wrap:wrap}button.del,button.lnk{font-size:13px;padding:4px 10px}
+button.danger{background:var(--err);border-color:var(--err);color:#fff;font-size:13px;padding:4px 10px}
+button.lnk{border:0;background:none;color:var(--accent);text-decoration:underline;padding:2px 6px}
+.rebuild{margin:2px 0 8px}.mapbtn{width:100%;margin:0 0 12px}
+table.map{width:100%;border-collapse:collapse;font-size:13px}table.map th,table.map td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px}.badge.code{color:var(--ok)}.badge.doc{color:var(--muted)}
+.steps{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}.steps button{font-size:13px;padding:4px 12px}.steps .cap{font-size:13px}

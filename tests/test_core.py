@@ -103,8 +103,10 @@ def test_normalize_lessons_repairs_bad_ranges():
         {"title": "bad", "start_segment": "x"},
     ]
     lessons = normalize_lessons(raw, digests)
-    assert [(l.start_segment, l.end_segment) for l in lessons] == [(0, 2), (3, 5)]
-    assert [l.id for l in lessons] == [1, 2]
+    # a lesson never spans more than two segments (about 20 minutes), so 3-segment lessons are split
+    assert [(l.start_segment, l.end_segment) for l in lessons] == [(0, 1), (2, 2), (3, 4), (5, 5)]
+    assert [l.id for l in lessons] == [1, 2, 3, 4]
+    assert lessons[1].title == "A (part 2)"
 
 
 def test_normalize_lessons_fallback():
@@ -333,7 +335,7 @@ def test_normalize_lessons_keeps_only_known_files():
 def test_code_context_budget():
     files = {f"f{i}.py": "x" * 9000 for i in range(10)}
     text = teacher.code_context(files, max_per_file=5000, max_total=12_000)
-    assert text.count("### FILE:") == 2 and "[file truncated]" in text
+    assert text.count("### CODE:") == 2 and "[file truncated]" in text
     assert teacher.code_context(None) == ""
 
 

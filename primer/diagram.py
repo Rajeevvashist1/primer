@@ -12,7 +12,7 @@ from .llm import parse_json
 from .errors import LLMError
 
 MAX_NODES, MAX_EDGES, MAX_LABEL = 10, 12, 40
-_HEADING = re.compile(r"^##\s+Diagram\s*$", re.IGNORECASE | re.MULTILINE)
+_HEADING = re.compile(r"^##\s+Diagram\b[^\n]*$", re.IGNORECASE | re.MULTILINE)
 _NEXT_HEADING = re.compile(r"^##\s+", re.MULTILINE)
 
 
@@ -52,20 +52,26 @@ def to_mermaid(spec: object) -> Optional[str]:
 
 
 def convert_diagram(markdown: str, as_mermaid: bool = True) -> str:
-    """Replace the lesson's '## Diagram' JSON block with a Mermaid block (or drop the section)."""
-    match = _HEADING.search(markdown)
-    if not match:
-        return markdown
-    rest = markdown[match.end():]
-    following = _NEXT_HEADING.search(rest)
-    body = rest[: following.start()] if following else rest
-    tail = rest[following.start():] if following else ""
-    mermaid = None
-    try:
-        mermaid = to_mermaid(parse_json(body))
-    except LLMError:
-        pass
-    head = markdown[: match.start()]
-    if not (as_mermaid and mermaid):
-        return (head + tail).rstrip() + "\n"
-    return f"{head}## Diagram\n\n```mermaid\n{mermaid}\n```\n\n{tail}".rstrip() + "\n"
+    """Replace every '## Diagram' JSON block of the lesson with a Mermaid block (or drop an unusable one)."""
+    position = 0
+    while True:
+        match = _HEADING.search(markdown, position)
+        if not match:
+            return markdown
+        rest = markdown[match.end():]
+        following = _NEXT_HEADING.search(rest)
+        body = rest[: following.start()] if following else rest
+        tail = rest[following.start():] if following else ""
+        mermaid = None
+        try:
+            mermaid = to_mermaid(parse_json(body))
+        except LLMError:
+            pass
+        head = markdown[: match.start()]
+        if as_mermaid and mermaid:
+            title = match.group(0).strip()
+            markdown = f"{head}{title}\n\n```mermaid\n{mermaid}\n```\n\n{tail}".rstrip() + "\n"
+            position = len(head) + len(title)
+        else:
+            markdown = (head + tail).rstrip() + "\n"
+            position = len(head)

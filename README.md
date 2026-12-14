@@ -14,7 +14,7 @@ Primer adapts to the kind of video you give it:
 
 | Video type | What you get |
 | --- | --- |
-| **Tutorials and lectures** | Lessons that explain every idea from zero, with analogies, small examples, a diagram and a quiz. If a GitHub repository is attached, the lesson walks through the matching code. |
+| **Tutorials and lectures** | Lessons that explain every idea from zero, with analogies, small examples, a diagram and a quiz. If a GitHub repository is attached, the lesson walks through the code the speaker mentions (file and function names are matched), and a Project map shows every file. You can also learn from a repository alone. |
 | **Exam preparation** (aptitude, reasoning, quantitative) | Core concepts, shortcuts and tricks, worked examples, common traps, and practice questions with answers. |
 | **Podcasts, talks and productivity videos** | The main ideas with timestamps, how to apply them in your own life, a 7-day plan, and a critical look at which claims are solid. |
 

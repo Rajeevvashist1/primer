@@ -144,8 +144,8 @@ def test_build_course_reads_kind(raw, expected):
     [
         ("talk", ["## How to use this in your life", "## A simple plan", "## Be critical"], ["## Diagram"]),
         ("exam", ["## Shortcuts and tricks", "## Practice questions", "## Answers"], ["## Diagram"]),
-        ("tutorial", ["## The core ideas", "## Diagram", "## Answers"], ["## A simple plan"]),
-        ("study", ["## The core ideas", "## Check yourself"], ["## Shortcuts and tricks"]),
+        ("tutorial", ["## Lesson map", "COVERAGE RULE", "## Diagram", "## Answers"], ["## A simple plan", "## Where to watch"]),
+        ("study", ["## Lesson map", "## Check yourself"], ["## Shortcuts and tricks", "## Where to watch"]),
         ("other", ["## Key points", "## Answers"], ["## Diagram"]),
     ],
 )
@@ -246,3 +246,24 @@ def test_make_model_repair_saves_the_choice(tmp_path, monkeypatch):
     assert make_model_repair(settings, notes.append)() == ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     assert "PRIMER_MODEL=gemini-3.5-flash,gemini-3.5-flash-lite" in (tmp_path / ".env").read_text()
     assert notes
+
+
+def test_tutorial_prompt_scales_with_lesson_length_and_never_sends_learner_back():
+    segs = segment_transcript(make_snippets(35))
+    course = Course("v", "T", "", [Lesson(1, "L", "g", 0, len(segs) - 1)], kind="tutorial")
+    llm = KindLLM("tutorial")
+    teacher.teach(llm, course, course.lessons[0], segs)
+    minutes = teacher.lesson_minutes(segs, course.lessons[0])
+    assert minutes > 8 and f"about {minutes} minutes" in llm.last_prompt
+    assert f"at least {max(6, minutes // 2)} pages" in llm.last_prompt  # no concept list: falls back to the length rule
+    assert "FOLLOW THE VIDEO" in llm.last_prompt and "Background (not from the video)" in llm.last_prompt
+    assert "never tell the learner to go and watch the video" in llm.last_system
+    assert "the code'" not in llm.last_prompt  # no code page without repository code
+
+
+def test_tutorial_prompt_adds_code_pages_only_with_repository_code():
+    segs = segment_transcript(make_snippets(5))
+    course = Course("v", "T", "", [Lesson(1, "L", "g", 0, len(segs) - 1)], kind="tutorial")
+    llm = KindLLM("tutorial")
+    teacher.teach(llm, course, course.lessons[0], segs, files={"app/main.py": "print(1)"})
+    assert "<Concept>: the code" in llm.last_prompt and "print(1)" in llm.last_prompt

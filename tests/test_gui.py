@@ -108,3 +108,19 @@ def test_api_reports_errors_instead_of_raising(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "abc")
     assert api.start("not a url")["ok"]
     assert wait_for_job(api)["state"] == "error"
+
+
+def test_api_rebuild_and_delete_course(api, tmp_path):
+    assert "error" in api.start("", "")  # nothing to learn from
+    api.start("dQw4w9WgXcQ")
+    wait_for_job(api)
+    api.lesson("dQw4w9WgXcQ", 1, "beginner")
+    again = api.rebuild_lesson("dQw4w9WgXcQ", 1, "beginner")
+    assert "## Answers" in again["markdown"] and "error" not in again
+    assert "error" in api.repo_map("dQw4w9WgXcQ")  # no repository attached
+    api.mark_done("dQw4w9WgXcQ", 1)
+    assert api.delete_course("dQw4w9WgXcQ") == {"ok": True}
+    assert api.library() == {"courses": []}
+    assert not (tmp_path / "data" / "videos" / "dQw4w9WgXcQ").exists()
+    assert "error" in api.delete_course("dQw4w9WgXcQ") and "error" in api.delete_course("../x")
+    assert (api.mark_done("dQw4w9WgXcQ", 2)["done"]) == [2]  # progress of the deleted course was cleared before

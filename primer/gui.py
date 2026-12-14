@@ -31,6 +31,7 @@ KIND_LABELS = {
     "exam": "Exam preparation",
     "talk": "Talk or podcast",
     "other": "General video",
+    "repo": "Repository walkthrough",
 }
 
 
@@ -101,6 +102,7 @@ class Api:
             "repo": course.repo,
             "kind": course.kind,
             "kind_label": KIND_LABELS.get(course.kind, "General video"),
+            "has_repo_map": bool(course.repo),
             "lessons": [
                 {
                     "id": l.id,
@@ -108,7 +110,14 @@ class Api:
                     "goal": l.goal,
                     "files": l.files,
                     "done": l.id in done,
-                    "range": f"{fmt_time(segments[l.start_segment].start)} - {fmt_time(segments[l.end_segment].end)}",
+                    "coverage": next(
+                        (c for c in (pipeline.coverage(course, l, lv) for lv in teacher.LEVELS) if c), None
+                    ),
+                    "range": (
+                        f"{fmt_time(segments[l.start_segment].start)} - {fmt_time(segments[l.end_segment].end)}"
+                        if segments
+                        else ""
+                    ),
                 }
                 for l in course.lessons
             ],
@@ -183,6 +192,8 @@ class Api:
 
     @_safe
     def start(self, url: str, repo: str = "") -> dict:
+        if not url.strip() and not repo.strip():
+            return {"error": "Paste a YouTube link, a GitHub repository link, or both."}
         with self._lock:
             if self._job["state"] == "running":
                 return {"error": "A course is already being built. Please wait for it to finish."}
@@ -193,7 +204,10 @@ class Api:
 
     def _run_job(self, pipeline: Pipeline, url: str, repo: str) -> None:
         try:
-            course, segments = pipeline.prepare(url, repo_url=repo or None)
+            if url:
+                course, segments = pipeline.prepare(url, repo_url=repo or None)
+            else:  # repository only: no video
+                course, segments = pipeline.prepare_repo(repo)
             with self._lock:
                 self._open[course.video_id] = (pipeline, course, segments)
                 self._job.update(state="done", video_id=course.video_id)
@@ -215,7 +229,7 @@ class Api:
             entry = self._open.get(video_id)
         if entry is None:
             pipeline = self._pipeline()
-            course, segments = pipeline.prepare(video_id)  # fully cached: no AI calls, no network
+            course, segments = pipeline.open(video_id)  # fully cached: no AI calls, no network
             entry = (pipeline, course, segments)
             with self._lock:
                 self._open[video_id] = entry
@@ -226,7 +240,12 @@ class Api:
         pipeline, course, segments = self._entry(video_id)
         lesson = self._find(course, lesson_id)
         text = pipeline.lesson(course, segments, lesson, level if level in teacher.LEVELS else "beginner")
-        return {"markdown": convert_diagram(text), "title": lesson.title, "goal": lesson.goal}
+        return {
+            "markdown": convert_diagram(text),
+            "title": lesson.title,
+            "goal": lesson.goal,
+            "coverage": pipeline.coverage(course, lesson, level if level in teacher.LEVELS else "beginner"),
+        }
 
     @_safe
     def ask(self, video_id: str, lesson_id: int, question: str, level: str = "beginner") -> dict:
@@ -235,10 +254,54 @@ class Api:
         history = self._history.setdefault((video_id, lesson_id), [])
         reply = teacher.answer(
             pipeline.llm, course, lesson, segments, question.strip(), history,
-            level if level in teacher.LEVELS else "beginner", pipeline.lesson_files(lesson),
+            level if level in teacher.LEVELS else "beginner", pipeline.lesson_files(lesson, segments),
         )
         history.append((question.strip(), reply))
         return {"markdown": reply}
+
+    @_safe
+    def rebuild_lesson(self, video_id: str, lesson_id: int, level: str = "beginner") -> dict:
+        """Write one lesson again (uses one AI request); the old text is replaced."""
+        pipeline, course, segments = self._entry(video_id)
+        lesson = self._find(course, lesson_id)
+        level = level if level in teacher.LEVELS else "beginner"
+        text = pipeline.rebuild_lesson(course, segments, lesson, level)
+        return {
+            "markdown": convert_diagram(text),
+            "title": lesson.title,
+            "goal": lesson.goal,
+            "coverage": pipeline.coverage(course, lesson, level),
+        }
+
+    @_safe
+    def delete_course(self, video_id: str) -> dict:
+        """Delete a course and its saved progress. Needs no API key."""
+        settings = load_settings(require_key=False)
+        with self._lock:
+            if self._job["state"] == "running" and self._job.get("video_id") == video_id:
+                return {"error": "This course is being built right now."}
+            self._open.pop(video_id, None)
+            for key in [k for k in self._history if k[0] == video_id]:
+                self._history.pop(key, None)
+        folder = settings.data_dir / "videos" / video_id
+        if not video_id or "/" in video_id or "\\" in video_id or video_id.startswith(".") or not folder.is_dir():
+            return {"error": "That course does not exist."}
+        import shutil
+
+        shutil.rmtree(folder, ignore_errors=True)
+        progress = read_json(self._progress_path(settings)) or {}
+        if progress.pop(video_id, None) is not None:
+            write_json(self._progress_path(settings), progress)
+        return {"ok": True}
+
+    @_safe
+    def repo_map(self, video_id: str) -> dict:
+        """The project map: overview, key files with their roles, and which lessons use each file."""
+        pipeline, course, segments = self._entry(video_id)
+        data = pipeline.repo_map(course, segments)
+        if data is None:
+            raise PrimerError("This course has no repository attached.")
+        return data
 
     @_safe
     def mark_done(self, video_id: str, lesson_id: int, done: bool = True) -> dict:
