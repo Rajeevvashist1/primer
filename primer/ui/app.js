@@ -227,6 +227,7 @@
 
   async function openLesson(id, rebuild = false) {
     state.lessonId = id; state.sections = []; state.idx = 0;
+    const seq = (state.openSeq = (state.openSeq || 0) + 1);
     renderLessonList();
     scrollTop();
     const lesson = state.course.lessons.find((l) => l.id === id);
@@ -237,7 +238,7 @@
     $('#card').innerHTML = '<p class="muted"><span class="spinner"></span>Preparing this lesson. The first time takes up to a minute...</p>';
     try {
       const result = await call(rebuild ? 'rebuild_lesson' : 'lesson', state.videoId, id, state.level);
-      if (state.lessonId !== id) return; // the learner moved on
+      if (state.lessonId !== id || state.openSeq !== seq) return; // the learner moved on, or a newer open is running
       lesson.coverage = result.coverage || lesson.coverage || null;
       $('#lessonHead').insertAdjacentHTML('beforeend', coverageHtml(result.coverage) + rebuildHtml());
       wireRebuild(id);
